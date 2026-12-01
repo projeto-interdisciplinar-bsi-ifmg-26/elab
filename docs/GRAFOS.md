@@ -21,7 +21,7 @@ O ELAB é uma rede que conecta colaboradoras (mulheres em tecnologia) a empresas
 
 Granovetter (1973) propôs a análise de redes sociais como ferramenta para ligar relações entre indivíduos a fenômenos de grande escala, e distinguiu laços fortes de laços fracos. No ELAB a escala de pesos de 0,3 a 0,9 também expressa intensidade de relação, mas entre habilidades, e não entre pessoas. Liben-Nowell e Kleinberg (2007) estudam a previsão de ligações em redes sociais medindo a proximidade entre dois nós apenas pela topologia do grafo; a similaridade entre habilidades do ELAB segue a mesma ideia, pois depende só da estrutura do grafo e dos pesos das arestas.
 
-Em sistemas reais, Gupta et al. (2013) descrevem o serviço "Who To Follow" do Twitter, que recomenda a partir do grafo inteiro mantido na memória de um único servidor, estratégia análoga à do cache em memória do ELAB (seção 4.6), numa escala muito menor. Ying et al. (2018) combinam passeios aleatórios e convoluções em grafos para recomendar em escala de web (PinSage); ali a representação é aprendida dos dados, em contraste com os pesos definidos manualmente neste trabalho.
+Em sistemas reais, Gupta et al. (2013) descrevem o serviço "Who To Follow" do Twitter, que recomenda a partir do grafo inteiro mantido na memória de um único servidor, estratégia análoga à do cache em memória do ELAB (seção 4.7), numa escala muito menor. Ying et al. (2018) combinam passeios aleatórios e convoluções em grafos para recomendar em escala de web (PinSage); ali a representação é aprendida dos dados, em contraste com os pesos definidos manualmente neste trabalho.
 
 ### 2.2 Similaridade em hierarquias e ancestral comum
 
@@ -139,9 +139,15 @@ A trilha reaproveita o resultado do Dijkstra: para cada requisito com similarida
 
 > **Em palavras simples:** é distribuir tarefas. Escolher sempre a melhor nota disponível pode estragar o conjunto. Com as notas [[90, 80], [85, 20]], pegar primeiro o 90 obriga a segunda candidata a ficar com o 20, total 110; já trocar as duas (80 + 85) dá 165. O método húngaro encontra o melhor total.
 
-O problema é um emparelhamento de peso máximo no grafo bipartido de candidatas e vagas. O método húngaro (Kuhn, 1955; Munkres, 1957) resolve a atribuição minimizando custos; o ELAB maximiza as notas passando seus negativos. A versão de `hungaro.js` usa potenciais (variáveis duais) e caminhos aumentantes de custo mínimo, da família de técnicas de Tomizawa (1971) e Edmonds e Karp (1972), com custo O(n² m) para n linhas e m colunas, n menor ou igual a m. Para matriz retangular, transpõe quando há mais linhas que colunas, e o custo passa a ser O(min² x max); com 100 candidatas e 40 vagas são cerca de 160 mil operações elementares. O parâmetro `minimo` (padrão 40 na alocação) descarta, **depois** de otimizar, os pares com nota abaixo dele. É usado em `POST /match/alocacao`.
+O problema é um emparelhamento de peso máximo no grafo bipartido de candidatas e vagas. O método húngaro (Kuhn, 1955; Munkres, 1957) resolve a atribuição minimizando custos; o ELAB maximiza as notas passando seus negativos. A versão de `hungaro.js` usa potenciais (variáveis duais) e caminhos aumentantes de custo mínimo, da família de técnicas de Tomizawa (1971) e Edmonds e Karp (1972), com custo O(n² m) para n linhas e m colunas, n menor ou igual a m. Para matriz retangular, transpõe quando há mais linhas que colunas, e o custo passa a ser O(min² x max); com 100 candidatas e 40 vagas são cerca de 160 mil operações elementares. O parâmetro `minimo` (padrão 40 na alocação) descarta, **depois** de otimizar, os pares com nota abaixo dele. A rota `POST /match/alocacao` monta a matriz por empresa (seção 4.6) e chama `emparelhamentoOtimo` diretamente; `motor.alocacaoOtima`, que embala a mesma conta sobre listas completas de candidatas e vagas, existe no motor mas só é exercitado pelos testes.
 
-### 4.6 Cache do grafo
+### 4.6 Outros consumidores do grafo
+
+**Relacionadas.** Um segundo consumidor do grafo é `GET /catalogo/habilidades/:id/relacionadas`: roda um Dijkstra a partir da habilidade pedida e devolve as vizinhas mais próximas, com similaridade `exp(-custo)` e limite entre 1 e 20 (padrão 6). É a mesma conta do motor, usada para sugerir habilidades afins na interface do catálogo.
+
+**Alocação por empresa.** `POST /match/alocacao` (papel de empresa) usa `alocacao.service.js`, que monta uma matriz candidatas × vagas restrita às vagas ativas da empresa e às inscrições feitas. Pares sem inscrição recebem nota 0 (nunca são escolhidos), e o parâmetro `minimo` é fixo em 40 (`SCORE_MINIMO`), aplicado depois da otimização. O serviço chama `emparelhamentoOtimo` diretamente, não `motor.alocacaoOtima`.
+
+### 4.7 Cache do grafo
 
 O serviço `grafo.service.js` carrega do banco as habilidades, as arestas e as áreas, monta o grafo e o motor, e guarda a Promise em memória, de modo que requisições simultâneas não carregam o grafo duas vezes; se a carga falhar, o cache é limpo. `invalidarCache()` força a recarga depois de alterar habilidades, arestas ou áreas. O cache é por processo, e uma habilidade ou aresta nova entra no cálculo sem mudar código.
 
@@ -158,7 +164,9 @@ O serviço `grafo.service.js` carrega do banco as habilidades, as arestas e as �
 | Emparelhamento de peso máximo (método húngaro) | `backend/src/graph/hungaro.js` |
 | Nota, trilha, ranking e alocação | `backend/src/graph/motorMatch.js` |
 | Cache do grafo | `backend/src/services/grafo.service.js` |
-| Rotas | `GET /match/vagas`, `GET /match/trilha/:vagaId`, `POST /match/alocacao` |
+| Habilidades vizinhas (Dijkstra direto no grafo) | `backend/src/services/catalogo.service.js` (`relacionadas`) |
+| Alocação de uma empresa (matriz + húngaro) | `backend/src/services/alocacao.service.js` |
+| Rotas | `GET /catalogo/habilidades/:id/relacionadas`, `GET /match/vagas`, `GET /match/trilha/:vagaId`, `POST /match/alocacao` |
 | Experimento | `backend/scripts/experimento-baseline.js` e `backend/scripts/experimento-sensibilidade.js` |
 
 ### 5.2 Testes
@@ -258,7 +266,7 @@ Mesmo deslocando todas as arestas em até dois níveis da escala, o top-5 médio
 - **Construto:** a nota de compatibilidade não foi validada contra nenhum resultado real (contratação, desempenho, satisfação).
 - **Interna:** as arestas e os pesos foram definidos a priori; mudar a escala pode mudar rankings. A sensibilidade a perturbações aleatórias dos pesos foi testada (seção 7.5), mas só mede a estabilidade do ranking, e não a correção das relações.
 - **Externa:** os dados são simulados por uma semente fixa, com 100 candidatas e 40 vagas; a distribuição de habilidades não reflete o mercado real, e os percentuais da seção 7 dependem dela.
-- **Conclusão:** a execução é determinística e não há repetição com intervalos de confiança nem testes estatísticos. Só o componente de habilidades foi compar도; área, nível e preferências não entram no experimento.
+- **Conclusão:** a execução é determinística e não há repetição com intervalos de confiança nem testes estatísticos. Só o componente de habilidades foi comparado; área, nível e preferências não entram no experimento.
 
 ### 8.2 Limitações do modelo
 

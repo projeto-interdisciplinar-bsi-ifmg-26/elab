@@ -60,10 +60,15 @@ router.put('/areas', permitir('colaboradora'), [
 ], validar, perfilCompletoController.substituirAreas);
 
 router.put('/habilidades', permitir('colaboradora'), [
-  body('habilidades').isArray({ max: 40 }).withMessage('Habilidades inválidas'),
+  body('habilidades').isArray({ max: 30 }).withMessage('Habilidades inválidas'),
   body('habilidades.*.habilidadeId').isInt({ min: 1 }).withMessage('ID de habilidade inválido').toInt(),
-  body('habilidades.*.anos').optional(opt).isInt({ min: 0, max: 50 }).withMessage('Anos inválidos').toInt()
+  body('habilidades.*.anos').optional(opt).isFloat({ min: 0, max: 50 }).withMessage('Anos inválidos').toFloat()
 ], validar, perfilCompletoController.substituirHabilidades);
+
+router.put('/onboarding', permitir('colaboradora'), [
+  body('etapa').isInt({ min: 0, max: 6 }).withMessage('Etapa inválida').toInt(),
+  body('concluido').isBoolean().withMessage('concluido deve ser verdadeiro ou falso').toBoolean()
+], validar, perfilCompletoController.salvarOnboarding);
 
 router.post('/foto', uploadLimiter, receberFoto, fotoController.enviar);
 router.delete('/foto', uploadLimiter, fotoController.excluir);

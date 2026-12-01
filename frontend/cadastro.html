@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar perfil - ELAB</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="cadastro">
+
+  <main class="wiz">
+    <header class="wiz-topo">
+      <a class="logo" href="index.html" aria-label="ELAB, página inicial">
+        <img src="img/logo-elab-oficial.png" alt="ELAB" width="150" height="57">
+      </a>
+      <p class="mut wiz-topo-link">
+        Já tem conta?
+        <a class="link" href="login.html">Entrar</a>
+      </p>
+    </header>
+
+    <div class="wiz-progresso" data-progresso role="progressbar" aria-valuenow="17" aria-valuemin="0"
+      aria-valuemax="100" aria-valuetext="Etapa 1 de 6">
+      <div class="wiz-progresso-trilha">
+        <div class="wiz-progresso-preenchido" data-progresso-preenchido style="width:17%"></div>
+      </div>
+      <p class="wiz-progresso-rotulo" data-progresso-rotulo>Etapa 1 de 6 &middot; Sua conta</p>
+    </div>
+
+    <div id="wiz-form" class="wiz-form">
+      <p class="erro wiz-erro" id="wiz-erro" role="alert"></p>
+
+      <!-- Etapa 1: conta -->
+      <section class="wiz-etapa" data-etapa="1" aria-labelledby="t1">
+        <h2 id="t1" tabindex="-1">Sua conta</h2>
+        <p class="mut">Vamos começar pelos dados de acesso. Você poderá editar tudo depois.</p>
+
+        <div id="conta-atual" class="aviso info" hidden>
+          Você já está conectada como <strong id="conta-email"></strong>. Esta etapa já está concluída.
+        </div>
+
+        <div id="conta-campos">
+          <label>
+            Nome completo
+            <input type="text" id="c1-nome" name="nome" placeholder="Seu nome" autocomplete="name" maxlength="80"
+              required autofocus>
+          </label>
+
+          <label>
+            E-mail
+            <input type="email" id="c1-email" name="email" placeholder="seu.email@exemplo.com" autocomplete="email"
+              required>
+          </label>
+
+          <div class="linha">
+            <label>
+              Senha
+              <div class="campo-senha">
+                <input type="password" id="c1-senha" name="senha" placeholder="********" autocomplete="new-password"
+                  minlength="8" required>
+                <button type="button" class="btn-olho" data-alvo="c1-senha" aria-label="Mostrar senha">Mostrar</button>
+              </div>
+            </label>
+            <label>
+              Confirmar senha
+              <div class="campo-senha">
+                <input type="password" id="c1-conf" name="confirmar_senha" placeholder="********"
+                  autocomplete="new-password" minlength="8" required>
+                <button type="button" class="btn-olho" data-alvo="c1-conf" aria-label="Mostrar senha">Mostrar</button>
+              </div>
+            </label>
+          </div>
+
+          <p class="mut pequeno">A senha deve ter no mínimo 8 caracteres.</p>
+
+          <label class="check-linha">
+            <input type="checkbox" id="c1-termos" required>
+            <span>Concordo com os Termos de Uso e Política de Privacidade do ELAB.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Etapa 2: áreas -->
+      <section class="wiz-etapa" data-etapa="2" aria-labelledby="t2" hidden>
+        <h2 id="t2" tabindex="-1">Áreas de interesse</h2>
+        <p class="mut">Escolha as áreas em que você quer trabalhar e o quanto se interessa por cada uma.</p>
+
+        <div id="areas-lista" class="wiz-areas" aria-live="polite">
+          <p class="vazio">Carregando áreas…</p>
+        </div>
+      </section>
+
+      <!-- Etapa 3: habilidades -->
+      <section class="wiz-etapa" data-etapa="3" aria-labelledby="t3" hidden>
+        <h2 id="t3" tabindex="-1">Suas habilidades</h2>
+        <p class="mut">Busque as tecnologias que você domina e diga há quanto tempo trabalha com cada uma.</p>
+
+        <div class="autocomplete">
+          <label for="busca-habilidade">Buscar habilidade</label>
+          <input type="text" id="busca-habilidade" placeholder="Ex.: JavaScript, Figma, Docker" autocomplete="off"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lista-habilidades">
+          <ul id="lista-habilidades" class="autocomplete-lista" role="listbox" hidden></ul>
+        </div>
+
+        <p class="mut pequeno" id="hab-contador">0 de 30 habilidades</p>
+        <div id="hab-cards" class="hab-cards"></div>
+
+        <div id="hab-vazio" class="aviso info">
+          Nenhuma habilidade adicionada ainda. Busque acima e clique para adicionar.
+        </div>
+
+        <details class="hab-nao-achou">
+          <summary>Não encontrou a sua habilidade?</summary>
+          <p class="mut pequeno">Por enquanto só é possível escolher habilidades do catálogo ELAB, porque é delas
+            que o sistema calcula a compatibilidade com as vagas. Escolha a tecnologia mais próxima que você domina
+            — as sugestões que aparecem ao lado de cada habilidade ajudam.</p>
+        </details>
+
+        <div class="aviso alerta" id="hab-aviso-pular" hidden>
+          <p>Você ainda não adicionou nenhuma habilidade. Sem habilidades o seu perfil não será ranqueado nas
+            vagas.</p>
+          <button type="button" class="btn ghost sm" id="hab-pular-mesmo">Continuar sem habilidades</button>
+        </div>
+
+        <div id="match-preview" class="aviso info" hidden>
+          <strong>Prévia:</strong> <span id="match-preview-texto"></span>
+        </div>
+      </section>
+
+      <!-- Etapa 4: experiências e formações -->
+      <section class="wiz-etapa" data-etapa="4" aria-labelledby="t4" hidden>
+        <h2 id="t4" tabindex="-1">Experiências e formações</h2>
+        <p class="mut">Opcional, mas deixa seu perfil mais completo. Você pode pular esta etapa.</p>
+
+        <div class="wiz-bloco">
+          <h3>Experiência profissional</h3>
+          <form class="wiz-sub" id="form-experiencia" novalidate>
+            <div class="linha">
+              <label>Cargo <input type="text" name="cargo" maxlength="150" required></label>
+              <label>Empresa <input type="text" name="empresa" maxlength="150" required></label>
+            </div>
+            <div class="linha">
+              <label>Local <input type="text" name="local" maxlength="150" placeholder="Cidade ou remoto"></label>
+              <label>Início <input type="date" name="data_inicio" required></label>
+            </div>
+            <div class="linha">
+              <label>Término <input type="date" name="data_fim"></label>
+              <label class="check-linha"><input type="checkbox" name="atual"> Trabalho aqui atualmente</label>
+            </div>
+            <label>Descrição <textarea name="descricao" maxlength="2000" rows="3"></textarea></label>
+            <p class="erro"></p>
+            <button type="submit" class="btn sm">Adicionar experiência</button>
+          </form>
+          <ul class="wiz-lista" id="lista-experiencias"></ul>
+        </div>
+
+        <div class="wiz-bloco">
+          <h3>Formação acadêmica</h3>
+          <form class="wiz-sub" id="form-formacao" novalidate>
+            <div class="linha">
+              <label>Instituição <input type="text" name="instituicao" maxlength="150" required></label>
+              <label>Curso <input type="text" name="curso" maxlength="150" required></label>
+            </div>
+            <div class="linha">
+              <label>Grau
+                <select name="grau" id="f-grau" required></select>
+              </label>
+              <label>Status
+                <select name="status" id="f-status"></select>
+              </label>
+            </div>
+            <div class="linha">
+              <label>Início <input type="date" name="data_inicio"></label>
+              <label>Término <input type="date" name="data_fim"></label>
+            </div>
+            <p class="erro"></p>
+            <button type="submit" class="btn sm">Adicionar formação</button>
+          </form>
+          <ul class="wiz-lista" id="lista-formacoes"></ul>
+        </div>
+      </section>
+
+      <!-- Etapa 5: preferências -->
+      <section class="wiz-etapa" data-etapa="5" aria-labelledby="t5" hidden>
+        <h2 id="t5" tabindex="-1">Preferências de trabalho</h2>
+        <p class="mut">Ajuda a ordenar as vagas com o seu jeito de trabalhar. Também é opcional.</p>
+
+        <label>
+          Modalidade preferida
+          <select id="p-modalidade">
+            <option value="">Sem preferência</option>
+            <option value="remoto">Remoto</option>
+            <option value="hibrido">Híbrido</option>
+            <option value="presencial">Presencial</option>
+            <option value="indiferente">Indiferente</option>
+          </select>
+        </label>
+
+        <label>
+          Pretensão salarial mínima (R$)
+          <input type="number" id="p-pretensao" min="0" max="1000000" step="100" placeholder="Ex.: 4000">
+        </label>
+
+        <fieldset class="wiz-fieldset">
+          <legend>Tipo de contrato aceito</legend>
+          <label class="check-linha"><input type="checkbox" id="p-clt"> CLT</label>
+          <label class="check-linha"><input type="checkbox" id="p-pj"> PJ</label>
+          <label class="check-linha"><input type="checkbox" id="p-estagio"> Estágio</label>
+        </fieldset>
+      </section>
+
+      <!-- Etapa 6: revisão -->
+      <section class="wiz-etapa" data-etapa="6" aria-labelledby="t6" hidden>
+        <h2 id="t6" tabindex="-1">Revisão</h2>
+        <p class="mut">Confira o que você preencheu. Você pode voltar e editar qualquer bloco.</p>
+
+        <div class="wiz-resumo">
+          <div class="resumo-bloco">
+            <div class="resumo-topo">
+              <h3>Conta</h3>
+              <button type="button" class="btn ghost sm" data-editar="1">Editar</button>
+            </div>
+            <p id="rev-conta" class="mut">—</p>
+          </div>
+
+          <div class="resumo-bloco">
+            <div class="resumo-topo">
+              <h3>Áreas de interesse</h3>
+              <button type="button" class="btn ghost sm" data-editar="2">Editar</button>
+            </div>
+            <p id="rev-areas" class="mut">—</p>
+          </div>
+
+          <div class="resumo-bloco">
+            <div class="resumo-topo">
+              <h3>Habilidades</h3>
+              <button type="button" class="btn ghost sm" data-editar="3">Editar</button>
+            </div>
+            <div id="rev-habilidades" class="chips"></div>
+          </div>
+
+          <div class="resumo-bloco">
+            <div class="resumo-topo">
+              <h3>Experiências e formações</h3>
+              <button type="button" class="btn ghost sm" data-editar="4">Editar</button>
+            </div>
+            <p id="rev-experiencias" class="mut">—</p>
+          </div>
+
+          <div class="resumo-bloco">
+            <div class="resumo-topo">
+              <h3>Preferências</h3>
+              <button type="button" class="btn ghost sm" data-editar="5">Editar</button>
+            </div>
+            <p id="rev-preferencias" class="mut">—</p>
+          </div>
+        </div>
+
+        <div class="wiz-completude">
+          <div class="wiz-completude-topo">
+            <span>Completude do perfil</span>
+            <strong id="rev-pct">0%</strong>
+          </div>
+          <div class="wiz-progresso-trilha">
+            <div class="wiz-progresso-preenchido" id="rev-pct-barra" style="width:0%"></div>
+          </div>
+          <p class="mut pequeno" id="rev-faltando"></p>
+        </div>
+      </section>
+
+      <div class="wiz-acoes">
+        <button type="button" class="btn ghost" data-nav="voltar" hidden>Voltar</button>
+        <div class="wiz-acoes-dir">
+          <button type="button" class="btn ghost" data-nav="pular" hidden>Pular por enquanto</button>
+          <button type="button" class="btn" data-nav="avancar">Continuar</button>
+          <button type="button" class="btn" data-nav="concluir" hidden>Concluir cadastro</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="mut pequeno wiz-rodape">Você pode fechar esta página e voltar depois: o que já foi preenchido fica
+      salvo.</p>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

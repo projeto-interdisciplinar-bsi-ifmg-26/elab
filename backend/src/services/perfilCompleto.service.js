@@ -77,4 +77,10 @@ async function substituirHabilidades(usuarioId, lista) {
   return completo(usuarioId);
 }
 
-module.exports = { completo, atualizarDados, salvarPreferencias, substituirAreas, substituirHabilidades };
+async function salvarOnboarding(usuarioId, etapa, concluido) {
+  const profId = await obterId(usuarioId);
+  await repo.salvarOnboarding(profId, etapa, concluido);
+  return { etapa, concluido };
+}
+
+module.exports = { completo, atualizarDados, salvarPreferencias, salvarOnboarding, substituirAreas, substituirHabilidades };

@@ -24,7 +24,7 @@ async function idProfissional(usuarioId) {
 
 async function dados(profId) {
   const rows = await query(
-    'SELECT idProfissionais AS id, nome, area, titulo_profissional, bio, resumo, cidade, estado, telefone, nivel, anos_experiencia, disponibilidade, link_portfolio, link_github, link_linkedin, curriculo_nome_original, curriculo_atualizado_em, perfil_publico FROM Profissionais WHERE idProfissionais = ?',
+    'SELECT idProfissionais AS id, nome, area, titulo_profissional, bio, resumo, cidade, estado, telefone, nivel, anos_experiencia, disponibilidade, link_portfolio, link_github, link_linkedin, curriculo_nome_original, curriculo_atualizado_em, perfil_publico, onboarding_etapa, onboarding_concluido FROM Profissionais WHERE idProfissionais = ?',
     [profId]
   );
   return rows[0] || null;
@@ -71,6 +71,13 @@ async function atualizarDados(profId, campos) {
   await query(
     'UPDATE Profissionais SET ' + chaves.map((k) => q(k) + ' = ?').join(', ') + ' WHERE idProfissionais = ?',
     [...chaves.map((k) => limpar(campos[k])), profId]
+  );
+}
+
+async function salvarOnboarding(profId, etapa, concluido) {
+  await query(
+    'UPDATE Profissionais SET onboarding_etapa = ?, onboarding_concluido = ? WHERE idProfissionais = ?',
+    [etapa, concluido ? 1 : 0, profId]
   );
 }
 
@@ -128,6 +135,6 @@ async function substituirHabilidades(profId, lista) {
 
 module.exports = {
   idProfissional, dados, preferencias, experiencias, formacoes, areas, habilidades,
-  atualizarDados, salvarPreferencias, areasExistentes, habilidadesExistentes,
+  atualizarDados, salvarPreferencias, salvarOnboarding, areasExistentes, habilidadesExistentes,
   substituirAreas, substituirHabilidades
 };

@@ -20,4 +20,10 @@ const opcoes = asyncHandler(async (req, res) => {
   sucesso(res, 200, await service.opcoes());
 });
 
-module.exports = { habilidades, areas, opcoes };
+const relacionadas = asyncHandler(async (req, res) => {
+  const limite = Math.min(Math.max(Number(req.query.limite) || 6, 1), 20);
+  cache(res);
+  sucesso(res, 200, await service.relacionadas(Number(req.params.id), limite));
+});
+
+module.exports = { habilidades, areas, opcoes, relacionadas };

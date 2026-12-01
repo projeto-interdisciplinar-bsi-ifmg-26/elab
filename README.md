@@ -22,6 +22,8 @@ O ELAB fomenta a equidade de gênero na área de tecnologia. A colaboradora mont
 ## ✨ Funcionalidades
 
 ### 👩‍💻 Para colaboradoras
+- **Cadastro em 6 etapas:** o wizard de `cadastro.html` cria a conta na etapa 1 e, nas seguintes, grava área de interesse, habilidades com faixa de tempo (`<1 ano`, `1–2`, `3–5`, `>5`), experiências, formações e preferências — cada etapa usa os endpoints do perfil e salva na hora, sem rascunho no navegador. Ao reabrir, a colaboradora retoma de onde parou; a revisão final mostra a completude e leva ao feed já ranqueado.
+- **Sugestões por grafo:** no passo de habilidades, "quem usa X costuma saber também" traz as vizinhas mais próximas no grafo de habilidades (`GET /catalogo/habilidades/:id/relacionadas`), calculadas por Dijkstra sobre o grafo em cache; basta um clique para adicionar.
 - **Perfil completo:** dados pessoais, experiências, formações, áreas de atuação com nível de interesse, habilidades, preferências (modalidade e pretensão), foto de perfil (WebP gerado no servidor) e upload de currículo (PDF ou DOCX, até 5 MB), com barra de completude.
 - **Feed ranqueado:** vagas ordenadas por compatibilidade, com selo de porcentagem.
 - **Detalhe da vaga:** explica "por que deu X%" (habilidades, área, nível e preferências), mostra a situação de cada requisito e a **trilha de aprendizado** até as habilidades que faltam.
@@ -156,11 +158,11 @@ Com a stack no ar, rode a suíte **dentro do container do app**:
 docker compose exec -e BASE_URL=http://127.0.0.1:3000/api/v1 app npm test
 ```
 
-A suíte cria dados temporários e remove tudo no final. Ao terminar, cada uma das 10 suítes imprime `TUDO OK`, e o processo sai com código 0. Para conferir o código de saída e guardar o log:
+A suíte cria dados temporários e remove tudo no final. Ao terminar, cada uma das 11 suítes imprime `TUDO OK`, e o processo sai com código 0. Para conferir o código de saída e guardar o log:
 
 ```bash
 docker compose exec -T -e BASE_URL=http://127.0.0.1:3000/api/v1 app npm test > /tmp/testes.log 2>&1; echo "exit=$?"
-grep -c 'TUDO OK' /tmp/testes.log    # deve ser 10
+grep -c 'TUDO OK' /tmp/testes.log    # deve ser 11
 ```
 
 O compose sobe `AUTH_RATE_LIMIT_MAX=200` porque a suíte faz ~35 logins/registros; em ambiente público, reduza para ~20 (padrão do app). O limitador é em memória com janela de 15 min, então rodadas seguidas muito próximas podem esbarrar em `429` — espere a janela ou reinicie o app (`docker compose restart app`) entre rodadas.
@@ -267,7 +269,7 @@ cd backend
 npm install
 cp .env.example .env
 # edite o .env com o segredo do JWT (as credenciais do banco já batem com o Docker acima)
-npm run migrate   # cria e atualiza as tabelas (migrations 001 a 025)
+npm run migrate   # cria e atualiza as tabelas (migrations 001 a 026)
 npm run seed      # carrega o catálogo: áreas, habilidades e relações entre habilidades
 npm run dev       # servidor em http://localhost:3000
 ```
@@ -308,7 +310,7 @@ npm test
 
 Em Docker, o comando está na seção [Tudo em Docker](#-tudo-em-docker-recomendado) (role os testes dentro do container do app).
 
-Roda dez suítes: grafo (algoritmos e motor, com grafos pequenos de resposta conhecida), perfil, match, candidatos, criação de vaga, alocação, admin, moderação, imagem e foto de perfil. As suítes de API criam dados temporários e removem tudo no final.
+Roda onze suítes: grafo (algoritmos e motor, com grafos pequenos de resposta conhecida), perfil, match, candidatos, criação de vaga, alocação, admin, moderação, imagem, foto de perfil e onboarding (registro da colaboradora, habilidades com faixas de tempo, retomada do wizard e sugestões por grafo). As suítes de API criam dados temporários e removem tudo no final.
 
 ---
 
@@ -320,6 +322,7 @@ Resposta padrão: `{ "sucesso": true, "dados": ... }`. Erros seguem o mesmo enve
 |---|---|---|
 | Auth | `POST /auth/registrar`, `POST /auth/login` | público |
 | Catálogo | `GET /catalogo/habilidades`, `/areas`, `/opcoes` | público |
+| | `GET /catalogo/habilidades/:id/relacionadas?limite=6` | público (vizinhas no grafo, similaridade `exp(-distância)`) |
 | Oportunidades | `GET /oportunidades`, `GET /oportunidades/:id` | público |
 | | `GET /oportunidades/minhas-inscricoes` | colaboradora (histórico, com nota de compatibilidade nas vagas) |
 | | `POST /oportunidades/:id/inscricoes` | colaboradora |
@@ -328,6 +331,7 @@ Resposta padrão: `{ "sucesso": true, "dados": ... }`. Erros seguem o mesmo enve
 | | `PUT/DELETE /oportunidades/:id/imagem` | empresa (dona da publicação) |
 | Perfil | `GET/PUT /perfil`, `GET /perfil/completo` | autenticado / colaboradora |
 | | `PUT /perfil/dados`, `/preferencias`, `/areas`, `/habilidades` | colaboradora |
+| | `PUT /perfil/onboarding` | colaboradora (etapa atual e conclusão do wizard) |
 | | `/perfil/experiencias` e `/perfil/formacoes` (CRUD) | colaboradora |
 | | `POST/GET/DELETE /perfil/curriculo` | colaboradora |
 | | `POST/DELETE /perfil/foto` | colaboradora |
@@ -363,14 +367,14 @@ Resposta padrão: `{ "sucesso": true, "dados": ... }`. Erros seguem o mesmo enve
     ├── db/
     │   ├── pool.js       # conexões MySQL e transações
     │   ├── migrate.js    # runner de migrations (lock, checksum, idempotente)
-    │   ├── migrations/   # 001 a 025
+    │   ├── migrations/   # 001 a 026
     │   ├── seed.js       # seed do catálogo, idempotente
     │   ├── seed-demo.js  # seed de demonstração (destrutivo)
     │   ├── criar-admin.js # cria a conta admin (npm run admin:criar)
     │   └── seeds/        # configuração e JSONs do catálogo e da demonstração
     ├── uploads/          # fotos, banners e currículos (não versionado)
     ├── docker/           # entrypoint do container (espera banco, migrate, seed)
-    └── scripts/          # suítes de teste (10 no npm test)
+    └── scripts/          # suítes de teste (11 no npm test)
 ```
 
 > Migrations já aplicadas nunca são editadas: qualquer mudança de esquema vira uma migration nova. A 020 removeu tabelas legadas sem uso (`Eventos`, `Cadastros_Eventos` e `Habilidades_Oportunidade`).

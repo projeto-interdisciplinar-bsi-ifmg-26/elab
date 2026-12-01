@@ -20,15 +20,20 @@ async function obter(id) {
   let curriculo = null;
   let statusAprovacao = null;
   let motivoRejeicao = null;
+  let onboarding = null;
 
   if (u.tipo_usuario === 'profissional') {
     const rows = await query(
-      'SELECT nome, area, cidade, bio, curriculo_nome_original, curriculo_atualizado_em FROM Profissionais WHERE Usuario_idUsuario = ?', [id]);
+      'SELECT nome, area, cidade, bio, curriculo_nome_original, curriculo_atualizado_em, onboarding_etapa, onboarding_concluido FROM Profissionais WHERE Usuario_idUsuario = ?', [id]);
     if (rows[0]) {
       nome = rows[0].nome;
       area = rows[0].area || '';
       cidade = rows[0].cidade || '';
       bio = rows[0].bio || '';
+      onboarding = {
+        etapa: rows[0].onboarding_etapa,
+        concluido: !!rows[0].onboarding_concluido
+      };
       if (rows[0].curriculo_nome_original) {
         curriculo = {
           nome: rows[0].curriculo_nome_original,
@@ -61,6 +66,7 @@ async function obter(id) {
     entidadeId: entidadeId,
     statusAprovacao,
     motivoRejeicao,
+    onboarding,
     curriculo,
     fotoUrl: foto && foto.foto_arquivo ? '/media/fotos/' + foto.foto_arquivo : null
   };

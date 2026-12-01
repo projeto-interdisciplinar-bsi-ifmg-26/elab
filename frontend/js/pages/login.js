@@ -61,6 +61,12 @@ export function login() {
   enviar($('#form-login'), async d => {
     const r = await api('/auth/login', { method: 'POST', body: d, auth: false });
     localStorage.setItem('elab_token', r.token);
-    location.href = r.tipo === 'admin' ? 'admin.html' : 'feed.html';
+    if (r.tipo === 'admin') return void (location.href = 'admin.html');
+    // Colaboradora com onboarding pendente volta para a etapa onde parou.
+    if (r.tipo === 'profissional' && r.onboarding && !r.onboarding.concluido) {
+      const etapa = Math.min(Math.max(Number(r.onboarding.etapa) || 0, 1), 5);
+      return void (location.href = 'cadastro.html?etapa=' + Math.max(etapa + 1, 2));
+    }
+    location.href = 'feed.html';
   });
 }

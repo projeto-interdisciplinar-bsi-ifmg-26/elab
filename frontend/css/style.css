@@ -3311,3 +3311,548 @@ body[data-page="index"] .landing-footer p {
 @media (max-width: 640px) {
   .card-imagem { flex-basis: 5.5rem; width: 5.5rem; height: 4.2rem }
 }
+
+/* ============================================================
+   Wizard de cadastro da colaboradora (cadastro.html)
+   ============================================================ */
+
+.wiz {
+  max-width: 780px;
+  margin-inline: auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem
+}
+
+.wiz-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem
+}
+
+.wiz-topo .logo img {
+  display: block;
+  height: auto
+}
+
+.wiz-topo-link {
+  margin: 0;
+  font-size: 0.9rem
+}
+
+.wiz-progresso {
+  margin-bottom: 1.75rem
+}
+
+.wiz-progresso-trilha {
+  height: 10px;
+  background: var(--lav-claro);
+  border-radius: var(--r-pill);
+  overflow: hidden
+}
+
+.wiz-progresso-preenchido {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--lav), var(--rosa));
+  border-radius: var(--r-pill);
+  transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+}
+
+.wiz-progresso-rotulo {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--roxo)
+}
+
+.wiz-form {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra);
+  padding: clamp(1.25rem, 3vw, 2rem)
+}
+
+.wiz-erro {
+  margin-bottom: 1rem
+}
+
+.wiz-etapa {
+  animation: wiz-entra 0.25s ease
+}
+
+.wiz-etapa h2 {
+  font-size: 1.55rem
+}
+
+@keyframes wiz-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px)
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0)
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .wiz-etapa {
+    animation: none
+  }
+}
+
+/* Checkbox + linha */
+.check-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+  cursor: pointer
+}
+
+.check-linha input[type="checkbox"] {
+  width: auto;
+  margin: 0.2rem 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--roxo);
+  transform: scale(1.15)
+}
+
+.pequeno {
+  font-size: 0.83rem
+}
+
+.link {
+  color: var(--roxo);
+  font-weight: 600;
+  text-decoration: underline
+}
+
+/* Caixas de aviso */
+.aviso {
+  border-radius: var(--r);
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  border-left: 4px solid transparent
+}
+
+.aviso p:last-child {
+  margin-bottom: 0
+}
+
+.aviso.info {
+  background: var(--lav-claro);
+  border-left-color: var(--lav);
+  color: var(--roxo-esc)
+}
+
+.aviso.alerta {
+  background: var(--amarelo-bg);
+  border-left-color: var(--amarelo);
+  color: #7a5200
+}
+
+.aviso .btn {
+  margin-top: 0.6rem
+}
+
+/* Etapa 2: árvore de áreas */
+.wiz-areas {
+  margin-top: 0.5rem
+}
+
+.areas-grupo,
+.areas-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0
+}
+
+.areas-grupo>li {
+  margin-bottom: 0.75rem
+}
+
+.areas-sub {
+  margin-left: 1.4rem;
+  border-left: 2px solid var(--borda-suave);
+  padding-left: 0.85rem
+}
+
+.area-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--r);
+  border: 1.5px solid transparent;
+  transition: var(--transicao)
+}
+
+.area-item .check-linha {
+  margin-bottom: 0;
+  flex: 1 1 auto
+}
+
+.area-item:hover {
+  background: var(--bg-suave)
+}
+
+.area-item.marcada {
+  background: var(--rosa-suave);
+  border-color: var(--borda)
+}
+
+.area-item .area-interesse {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0
+}
+
+.area-item .area-interesse[hidden] {
+  display: none
+}
+
+.area-item .area-interesse select {
+  width: auto;
+  min-width: 3.5rem;
+  margin-top: 0;
+  padding: 0.3rem 0.6rem
+}
+
+/* Etapa 3: autocomplete + cards de habilidade */
+.autocomplete {
+  position: relative;
+  margin-bottom: 1rem
+}
+
+.autocomplete-lista {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 0.35rem 0 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--painel);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--r);
+  box-shadow: var(--sombra-hover);
+  max-height: 280px;
+  overflow-y: auto
+}
+
+.autocomplete-lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 0.92rem
+}
+
+.autocomplete-lista li[aria-selected="true"],
+.autocomplete-lista li:hover {
+  background: var(--rosa-suave)
+}
+
+.autocomplete-lista li .mut {
+  font-size: 0.78rem
+}
+
+.hab-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.85rem;
+  margin: 0.5rem 0 1.25rem
+}
+
+.hab-card {
+  border: 1.5px solid var(--borda);
+  border-radius: var(--r);
+  padding: 0.85rem 1rem;
+  background: var(--bg-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem
+}
+
+.hab-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem
+}
+
+.hab-card-topo strong {
+  color: var(--roxo-esc);
+  font-size: 0.95rem
+}
+
+.hab-remover {
+  border: none;
+  background: transparent;
+  color: var(--mut);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  border-radius: var(--r-sm);
+  transition: var(--transicao)
+}
+
+.hab-remover:hover {
+  color: #b51242;
+  background: #fde8ed
+}
+
+.hab-tempo {
+  margin: 0;
+  font-weight: 500
+}
+
+.hab-tempo select {
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.88rem
+}
+
+.hab-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--borda)
+}
+
+.hab-sugestoes[hidden] {
+  display: none
+}
+
+.hab-sugestoes .pequeno {
+  flex: 1 1 100%;
+  color: var(--mut)
+}
+
+.hab-sugestoes .chip {
+  cursor: pointer;
+  border: 1px solid var(--borda);
+  background: var(--painel);
+  color: var(--roxo);
+  transition: var(--transicao)
+}
+
+.hab-sugestoes .chip:hover {
+  background: var(--rosa-suave);
+  border-color: var(--rosa)
+}
+
+.hab-nao-achou {
+  border: 1.5px dashed var(--borda);
+  border-radius: var(--r);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem
+}
+
+.hab-nao-achou summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--roxo)
+}
+
+.hab-nao-achou p {
+  margin: 0.6rem 0 0
+}
+
+/* Etapa 4: blocos de experiência/formação */
+.wiz-bloco {
+  border-top: 1px solid var(--borda-suave);
+  padding-top: 1.25rem;
+  margin-top: 1.25rem
+}
+
+.wiz-bloco:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0
+}
+
+.wiz-sub {
+  background: var(--bg-suave);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--r);
+  padding: 1rem
+}
+
+.wiz-sub .linha {
+  margin-bottom: 0.35rem
+}
+
+.wiz-lista {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem
+}
+
+.wiz-lista>li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--r);
+  background: var(--painel)
+}
+
+.wiz-lista>li.mut {
+  border-style: dashed;
+  background: transparent;
+  justify-content: flex-start;
+  color: var(--mut)
+}
+
+/* Etapa 5: preferências */
+.wiz-fieldset {
+  border: 1.5px solid var(--borda);
+  border-radius: var(--r);
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1rem
+}
+
+.wiz-fieldset legend {
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0 0.35rem;
+  color: var(--texto)
+}
+
+.wiz-fieldset .check-linha {
+  margin-bottom: 0.35rem
+}
+
+/* Etapa 6: revisão */
+.wiz-resumo {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem
+}
+
+.resumo-bloco {
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--r);
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-suave)
+}
+
+.resumo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem
+}
+
+.resumo-topo h3 {
+  margin: 0;
+  font-size: 1rem
+}
+
+.resumo-bloco p {
+  margin: 0
+}
+
+.wiz-completude {
+  border: 1px solid var(--borda);
+  border-radius: var(--r);
+  padding: 1rem 1.1rem;
+  background: var(--rosa-suave)
+}
+
+.wiz-completude-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600
+}
+
+.wiz-completude-topo strong {
+  font-size: 1.15rem;
+  color: var(--roxo)
+}
+
+.wiz-completude .wiz-progresso-trilha {
+  margin-bottom: 0.55rem
+}
+
+.wiz-completude p {
+  margin: 0
+}
+
+/* Ações de navegação */
+.wiz-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borda-suave)
+}
+
+.wiz-acoes-dir {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-left: auto
+}
+
+.wiz-acoes .btn[hidden] {
+  display: none
+}
+
+.wiz-rodape {
+  text-align: center;
+  margin-top: 1.25rem;
+  color: var(--mut)
+}
+
+@media (max-width: 560px) {
+  .wiz-form {
+    padding: 1.1rem
+  }
+
+  .wiz-acoes,
+  .wiz-acoes-dir {
+    flex-direction: column;
+    align-items: stretch
+  }
+
+  .wiz-acoes .btn,
+  .wiz-acoes-dir .btn {
+    width: 100%;
+    margin-left: 0
+  }
+
+  .area-item {
+    align-items: flex-start
+  }
+}

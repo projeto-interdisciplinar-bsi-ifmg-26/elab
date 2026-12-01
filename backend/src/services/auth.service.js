@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const ApiError = require('../utils/ApiError');
 const usuarioRepository = require('../repositories/usuario.repository');
 const { jwtSecret, jwtExpiresIn } = require('../config/env');
-const { withTransaction } = require('../../db/pool');
+const { query, withTransaction } = require('../../db/pool');
 const { normalizarCnpj } = require('../utils/cnpj');
 
 const SALT_ROUNDS = 10;
@@ -66,7 +66,21 @@ async function login({ email, senha }) {
     jwtSecret,
     { expiresIn: jwtExpiresIn }
   );
-  return { token, tipo: usuario.tipo_usuario };
+
+  // Estado do wizard de cadastro: o front decide entre feed e retomada da etapa.
+  let onboarding = null;
+  if (usuario.tipo_usuario === 'profissional') {
+    const rows = await query(
+      'SELECT onboarding_etapa, onboarding_concluido FROM Profissionais WHERE Usuario_idUsuario = ?',
+      [usuario.id]
+    );
+    onboarding = {
+      etapa: rows[0] ? rows[0].onboarding_etapa : 0,
+      concluido: !!(rows[0] && rows[0].onboarding_concluido)
+    };
+  }
+
+  return { token, tipo: usuario.tipo_usuario, onboarding };
 }
 
 module.exports = { registrar, login };

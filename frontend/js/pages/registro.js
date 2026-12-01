@@ -52,6 +52,7 @@ export function registro() {
 
     const r = await api('/auth/login', { method: 'POST', auth: false, body: { email: d.email, senha: d.senha } });
     localStorage.setItem('elab_token', r.token);
-    location.href = 'feed.html';
+    // Conta de colaboradora segue para o wizard de perfil; empresa vai direto ao feed.
+    location.href = d.tipo === 'entidade_parceira' ? 'feed.html' : 'cadastro.html';
   });
 }
